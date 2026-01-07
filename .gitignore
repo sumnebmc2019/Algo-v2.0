@@ -1,0 +1,10 @@
+# Repo ignore
+__pycache__/
+*.pyc
+logs/
+data/
+reports/
+state/
+
+# Do NOT commit secrets
+config/secrets.yaml

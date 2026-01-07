@@ -1,0 +1,125 @@
+# config/live.yaml
+# LIVE TRADING v4.0 - AngelOne SmartAPI + Multi-Broker Support
+# Telegram: /status /flat_all /set_risk 0.02 /enable RELIANCE live
+# Production: NSE F&O → Forex → Crypto ready
+
+version: 4.0
+
+# Account Configuration
+account:
+  starting_capital: 500000      # ₹5 Lakh live capital
+  base_currency: "INR"
+  margin_buffer_pct: 0.2        # 20% margin buffer
+
+# Broker Configuration (Plug & Play)
+brokers:
+  angelone:                     # NSE F&O primary
+    feed_token: ""               # Auto-generated on login
+    product_type: "INTRADAY"     # MIS/CNC
+    order_type: "MARKET"         # MARKET/LIMIT/SL/SL-M
+    
+  binance:                      # Crypto ready
+    testnet: true
+    
+  oanda:                        # Forex ready
+    environment: "practice"
+
+# Trading Parameters (Telegram Override)
+trading:
+  risk_per_trade: 0.01          # 1% risk (Telegram: /set_risk 0.02)
+  max_positions: 3
+  max_trades_per_day: 10
+  order_timeout_sec: 30
+
+# Data Feed (Real-time LTP)
+data_feed:
+  update_interval_sec: 5        # 5 second candles
+  reconnect_attempts: 5
+  ltp_sources:
+    NSE: angelone               # SmartAPI LTP
+    CRYPTO: ccxt                # Binance/Bybit
+    FOREX: ccxt                 # OANDA/Demo
+
+# Market Hours (Multi-Timezone)
+market_hours:
+  NSE:
+    start: "09:15"
+    end: "15:30"
+    timezone: "Asia/Kolkata"
+    pre_open: "09:00"
+  CRYPTO:
+    24x7: true
+  FOREX:
+    start: "22:00"              # Sunday 10PM IST
+    end: "05:00"                # Friday 5AM IST
+
+# Strategy Configuration (Live Optimized)
+strategy:
+  name: "five_ema"
+  live_params:
+    fast_period: 5
+    slow_period: 15
+    risk_reward: 3
+    volatility_filter: true     # Live volatility filter
+    news_filter: true           # Avoid FOMC/NFP
+
+# Execution Engine
+execution:
+  order_type: "MARKET"
+  retry_attempts: 3
+  retry_delay_sec: 1
+  partial_fill_handling: "accept"
+
+# Risk Management (Live Critical)
+risk:
+  max_portfolio_risk_pct: 0.05  # 5% total risk
+  max_daily_loss_pct: 3.0       # Emergency stop
+  max_consecutive_losses: 3
+  correlation_limit: 0.7        # Position correlation
+
+# Telegram Control Panel (Full Control)
+telegram:
+  enabled: true
+  bot_token: "YOUR_BOT_TOKEN"
+  chat_ids:
+    - 123456789                 # Your Telegram ID
+  status_interval_sec: 300      # 5min updates
+  commands:
+    - "status"                  # P&L + positions
+    - "flat_all"                # Emergency square-off
+    - "enable SYMBOL"
+    - "disable SYMBOL"
+    - "set_risk 0.02"
+    - "trade_on"
+    - "trade_off"
+    - "positions"
+    - "orders"
+
+# Safety Circuit Breakers (CRITICAL)
+circuit_breakers:
+  max_daily_loss_pct: 3.0       # STOP TRADING
+  max_unrealized_pnl_pct: -5.0  # Emergency flat_all
+  api_rate_limit_exceeded: true
+  connectivity_lost: true
+  margin_call: true
+
+# Logging & Monitoring
+logging:
+  directory: "reports/live"
+  log_levels: ["INFO", "WARNING", "ERROR", "TRADE"]
+  formats:
+    - "csv:trades"              # Live trade log
+    - "csv:positions_snapshot"  # Hourly positions
+    - "json:pnl_realtime"       # Real-time P&L
+
+# Alerts (Critical)
+alerts:
+  telegram:
+    - daily_pnl_2pct
+    - position_opened
+    - position_closed
+    - circuit_breaker_triggered
+    - api_disconnected
+  email:
+    - emergency_stop
+    - max_daily_loss

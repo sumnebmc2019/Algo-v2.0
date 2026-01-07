@@ -1,0 +1,157 @@
+# config/symbols.yaml
+# UNIVERSAL SYMBOL MASTER LIST v4.0
+# NSE + Forex + Crypto + Commodities | Telegram: /enable RELIANCE live
+# Add new symbols in 4 lines → auto lot-sizing + data loading
+
+version: 4.0
+last_updated: "2026-01-06"
+total_symbols: 7
+
+markets:
+  # 🏦 NSE INDIA (Your existing data)
+  NSE:
+    type: stock_exchange
+    timezone: "Asia/Kolkata"
+    market_hours:
+      start: "09:15"
+      end: "15:30"
+    symbols:
+      NIFTY:
+        name: "NIFTY 50 Index Future"
+        lot_size: 50
+        tick_size: 0.05
+        base_price: 24000
+        broker: angelone
+        data_source: csv
+        data_path: "data/NIFTY"
+        enabled:
+          backtest: true
+          paper: true
+          live: true
+          
+      BANKNIFTY:
+        name: "Bank Nifty Future"
+        lot_size: 15
+        tick_size: 0.05
+        base_price: 51000
+        broker: angelone
+        data_source: csv
+        data_path: "data/BANKNIFTY"
+        enabled:
+          backtest: true
+          paper: true
+          live: true
+          
+      HDFCBANK:
+        name: "HDFC Bank Future"
+        lot_size: 550
+        tick_size: 0.05
+        base_price: 1650
+        broker: angelone
+        data_source: csv
+        data_path: "data/HDFCBANK"
+        enabled:
+          backtest: true
+          paper: true
+          live: false
+          
+      ICICIBANK:
+        name: "ICICI Bank Future"
+        lot_size: 650
+        tick_size: 0.05
+        base_price: 1250
+        broker: angelone
+        data_source: csv
+        data_path: "data/ICICIBANK"
+        enabled:
+          backtest: true
+          paper: true
+          live: false
+      
+      RELIANCE:
+        name: "Reliance Future"
+        lot_size: 250
+        tick_size: 0.05
+        base_price: 2950
+        broker: angelone
+        data_source: csv
+        data_path: "data/RELIANCE"
+        enabled:
+          backtest: true
+          paper: false
+          live: false
+
+  # 🌍 FOREX (Plug & Play)
+  FOREX:
+    type: forex
+    timezone: "UTC"
+    market_hours:
+      start: "22:00"  # Sunday 10PM IST
+      end: "05:00"    # Friday 5AM IST
+    symbols:
+      EURUSD:
+        name: "Euro US Dollar"
+        lot_size: 100000    # Standard lot
+        tick_size: 0.0001
+        base_price: 1.08
+        broker: oanda
+        data_source: ccxt
+        enabled:
+          backtest: false
+          paper: true
+          live: false
+      
+      GBPUSD:
+        name: "Pound US Dollar" 
+        lot_size: 100000
+        tick_size: 0.0001
+        base_price: 1.27
+        broker: oanda
+        data_source: ccxt
+        enabled:
+          backtest: false
+          paper: true
+          live: false
+
+  # ₿ CRYPTO (24/7)
+  CRYPTO:
+    type: cryptocurrency
+    timezone: "UTC"
+    market_hours: 24x7
+    symbols:
+      BTCUSDT:
+        name: "Bitcoin USDT"
+        lot_size: 0.001     # BTC
+        tick_size: 0.1
+        base_price: 43000
+        broker: binance
+        data_source: ccxt
+        enabled:
+          backtest: false
+          paper: true
+          live: false
+      
+      ETHUSDT:
+        name: "Ethereum USDT"
+        lot_size: 0.01
+        tick_size: 0.01
+        base_price: 2300
+        broker: binance
+        data_source: ccxt
+        enabled:
+          backtest: false
+          paper: true
+          live: false
+
+# DEFAULT STATES (Telegram override)
+defaults:
+  backtest: [NIFTY, HDFCBANK, ICICIBANK]
+  paper: [NIFTY, BANKNIFTY, EURUSD]
+  live: [NIFTY]
+
+# HOW TO ADD NEW SYMBOL (4 LINES)
+# SYMBOL_NAME:
+#   name: "Full Name"
+#   lot_size: 1
+#   tick_size: 0.01
+#   broker: angelone

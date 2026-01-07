@@ -1,0 +1,103 @@
+# config/paper.yaml
+# Paper Trading v4.0 - Simulated Live Environment
+# Real-time data + simulated P&L → Zero risk broker testing
+# Telegram: /paper_status /paper_enable SYMBOL /paper_flat_all
+
+version: 4.0
+
+# Capital & Risk (Identical to Live)
+capital:
+  starting: 500000           # ₹5 Lakh paper capital
+  risk_per_trade: 0.01       # 1% risk per trade
+  max_positions: 5           # More positions for testing
+
+# Trading Costs (Realistic Simulation)
+costs:
+  slippage_pct: 0.002        # 0.2% (slightly higher than backtest)
+  commission_pct: 0.0004     # Brokerage 0.04%
+  spread_pct: 0.0005         # Bid-ask spread simulation
+
+# Data Feed (Live Market Data)
+data_feed:
+  timeframe: "5min"
+  update_interval: 5          # 5 seconds
+  sources:
+    priority:
+      - angelone              # SmartAPI LTP (primary)
+      - ccxt                  # Crypto/Forex
+      - yfinance              # Fallback
+  buffer_size: 1000           # 5min bars
+
+# Market Hours (Multi-Timezone)
+market_hours:
+  NSE: 
+    start: "09:15"
+    end: "15:30"
+    timezone: "Asia/Kolkata"
+  FOREX:
+    start: "22:00"  # Sunday 10PM IST
+    end: "05:00"    # Friday 5AM IST  
+    timezone: "UTC"
+  CRYPTO:
+    24x7: true
+
+# Strategy Configuration (Live-like)
+strategy:
+  name: "five_ema"
+  params:
+    fast_period: 5
+    slow_period: 15
+    risk_reward: 3
+    live_filters:           # Additional live filters
+      volume_spike: 1.5     # 1.5x avg volume
+      volatility_filter: true
+
+# Symbol Selection (Telegram Override)
+symbols: []                    # Auto from state/paper_enabled.yaml
+
+# Execution Simulation
+execution:
+  fill_rate: 0.95             # 95% order fills (slippage)
+  partial_fills: true         # Partial execution simulation
+  order_delay_ms: 100         # 100ms order execution delay
+
+# Position Management
+position_sizing:
+  max_portfolio_risk: 0.05    # 5% total portfolio risk
+  correlation_limit: 0.7      # Max correlation between positions
+
+# Telegram Control Panel
+telegram:
+  enabled: true
+  status_interval: 60         # 1min updates
+  commands:
+    - "paper_status"
+    - "paper_enable SYMBOL"
+    - "paper_disable SYMBOL" 
+    - "paper_flat_all"
+    - "paper_set_risk 0.02"
+    - "paper_trade_on"
+    - "paper_trade_off"
+
+# Performance Tracking (Identical to Live)
+metrics:
+  track_realtime: true
+  log_every: 100              # Log every 100 bars
+  alerts:
+    daily_pnl_5pct: true      # Alert on 5% daily move
+    consecutive_losses_3: true
+
+# Safety Circuit Breakers (Conservative)
+safety:
+  max_daily_loss_pct: 3.0     # Tighter than live
+  max_consecutive_losses: 3
+  max_drawdown_pct: 10.0
+  emergency_flat_all: true
+
+# Output Files
+logging:
+  directory: "reports/paper"
+  formats:
+    - "csv:trades"           # paper_trades_20260106.csv
+    - "csv:positions"        # Current positions
+    - "json:pnl_daily"       # Daily P&L summary

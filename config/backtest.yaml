@@ -1,0 +1,109 @@
+# config/backtest.yaml
+# Universal Backtest Engine v4.0 - NSE/Forex/Crypto/Commodities
+# Telegram: /bt_status /bt_next_window /bt_enable SYMBOL
+
+version: 4.0
+
+# Capital & Risk Management
+capital:
+  starting: 100000           # ₹1 Lakh base capital
+  risk_per_trade: 0.01       # 1% risk per trade
+  max_positions: 3           # Max concurrent trades
+
+# Trading Costs (Universal)
+costs:
+  slippage_pct: 0.001        # 0.1% slippage
+  commission_pct: 0.0005     # 0.05% per side
+  swap_fee: 0.0              # Forex overnight
+
+# Time Progression (Telegram Controlled)
+time_windows:
+  base_year: 2018
+  months_per_window: 4       # Jan-Apr → May-Aug → Sep-Dec → Jan
+  current_window: 0          # /bt_next_window advances this
+  slippage_model: "linear"   # linear, market_impact
+
+# Data Configuration
+data:
+  timeframe: "5min"          # 1m, 5m, 15m, 1H, 1D
+  max_bars: 50000            # Memory optimization
+  auto_download_missing: true
+  sources_priority:
+    - csv                    # Your existing data/
+    - angelone               # SmartAPI historical
+    - yfinance               # Yahoo fallback
+    - ccxt                   # Crypto/Forex live
+
+# Strategy Configuration (Pluggable)
+strategy:
+  name: "five_ema"           # strategies/five_ema.py
+  params:
+    fast_period: 5           # 5m shorts
+    slow_period: 15          # 15m longs
+    risk_reward: 3           # 1:3 R:R
+    min_confidence: 0.6
+    volume_filter: true
+    rsi_filter: true
+
+# Symbol Selection (Telegram Override)
+symbols: []                    # Auto-loaded from state/backtest_enabled.yaml
+# Manual override example:
+# - NIFTY
+# - HDFCBANK  
+# - EURUSD
+
+# Performance Metrics (Comprehensive)
+metrics:
+  calculate:
+    - total_return_pct
+    - sharpe_ratio
+    - sortino_ratio
+    - max_drawdown_pct
+    - win_rate_pct
+    - profit_factor
+    - avg_win_pct
+    - avg_loss_pct
+    - avg_trade_duration
+    - expectancy
+
+# Output Reports
+reports:
+  directory: "reports/backtest"
+  formats:
+    - "csv:trades"           # trades_20260106.csv
+    - "csv:equity_curve"     # equity progression
+    - "html:summary"         # Interactive dashboard
+    - "yaml:metrics"         # Machine readable
+  charts:
+    - equity_curve
+    - drawdown
+    - returns_distribution
+
+# Telegram Integration
+telegram:
+  enabled: true
+  notifications:
+    on_window_complete: true
+    on_strategy_change: true
+    on_high_win_rate: 70     # Alert if >70%
+  commands:
+    - "bt_status"
+    - "bt_next_window" 
+    - "bt_enable SYMBOL"
+    - "bt_disable SYMBOL"
+    - "bt_results"
+    - "bt_strategy five_ema"
+
+# Safety Circuit Breakers
+safety:
+  max_daily_loss_pct: 5.0
+  max_consecutive_losses: 5
+  max_drawdown_pct: 20.0
+  max_position_size_pct: 10.0
+  emergency_stop_on_breach: true
+
+# Advanced Settings
+advanced:
+  vectorized_mode: true      # Pandas vectorized (10x faster)
+  parallel_processing: true  # Multi-symbol parallel
+  monte_carlo_runs: 100      # Statistical validation
